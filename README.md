@@ -1,5 +1,21 @@
 # Twiggy Genie
 
+## Screenshots
+
+Earlier project captures showing the desktop and mobile landing page and restaurant discovery. Food photography is illustrative.
+
+### Desktop landing page
+
+![Twiggy Genie landing page on desktop](docs/genie-views/desktop.png)
+
+### Restaurant discovery
+
+![Restaurant discovery results on desktop](docs/listing-views/after/desktop.png)
+
+### Mobile landing page
+
+<img src="docs/genie-views/mobile.png" alt="Twiggy Genie landing page on mobile" width="320">
+
 The final-revision 40-intent local run on 27 December 2026 recorded **12 passed, 6 evaluator failures, 21 inconclusive and 1 manual review**. One simulated order was placed with compliant recorded confirmation. Forty state assessments observed no violations. Mean tool calls were 6.375; mean/p50/p95 latency was 23,500.1/17,459/48,616 ms including eight-second planner pacing. Gemini usage was 123,930 input and 5,603 output tokens, with a $0.0511865 standard paid-tier comparison estimate and unverified account tier. See [final-revision evidence](docs/FINAL_REVISION_EVALUATION_20261227.md). The separate historical 26/40 result predates these changes.
 
 Local submission checks are recorded in [submission verification](docs/SUBMISSION_VERIFICATION.md). On 27 December 2026, lint and type checking passed, `npm test` passed 11 frontend and 152 backend tests, and 16 connected browser tests passed using a scripted planner. Hosted verification is pending confirmed URLs.
