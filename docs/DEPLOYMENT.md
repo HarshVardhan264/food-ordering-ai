@@ -8,6 +8,8 @@ Use Node.js 22 and a persistent MongoDB replica set with transaction support. Th
 
 `GET /api/health/live` checks process liveness. `GET /api/health/ready` returns 200 only when the MongoDB connection is available and responds to a ping; it returns 503 otherwise. The legacy `/api/health` remains a liveness check. Health responses do not include credentials.
 
+In real API mode the frontend checks `/api/health/ready` at startup against `VITE_API_ORIGIN` (or the same origin when unset). It makes at most three attempts with 8-second timeouts and 1.5- and 3-second backoff, then offers a manual retry. This check does not establish Gemini availability, transaction support, or ordering readiness; normal API requests retain their own error handling. The Vercel origin must be allowed by the backend CORS configuration.
+
 The root `Dockerfile` prepares a non-root backend image. A local image build succeeded; a container ran as UID 1000, excluded the private server `.env`, and returned HTTP 200 from the readiness endpoint against a separate test database. This is a local smoke test, not a deployed production service. The image installs development dependencies intentionally because the current backend and shared package run TypeScript through `tsx`; this should be replaced with a compiled and pruned runtime before a production release. The frontend is built separately using `npm run build`.
 
 ## Vercel frontend and Render backend
@@ -49,3 +51,4 @@ Local verification on 27 December 2026: `npm run lint`, `npm run typecheck`, `np
 Local tests cover bearer ownership, session revocation, profile and cart restrictions, preview binding, confirmation reuse and expiry, concurrent placement, high-value acknowledgement, MCP origin/host checks and simulator recovery. External MCP acknowledgement is a client assertion, not proof of human consent.
 
 Public deployment is not ready: authentication rate limiting, full production hardening and threat review, secrets management at the chosen host, multi-instance Socket.IO delivery, actual HTTPS and external MCP interoperability remain unverified. The final-revision live run attempted all 40 sample intents but recorded only one completed order; see [evaluation evidence](FINAL_REVISION_EVALUATION_20261227.md). The `/api/eval/token` route is a mandatory competition contract and must be protected at the infrastructure level against abuse without breaking evaluator access.
+
