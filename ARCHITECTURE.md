@@ -55,7 +55,7 @@ The eight mandatory MCP tools are `search_restaurants`, `get_menu`, `add_to_cart
 
 Genie sends tool activity and verified response stages over server-sent events. Some validated planner replies arrive as a complete text event. The browser displays the tool trace and refreshes cart and order state after interruptions or Socket.IO reconnection.
 
-The evaluation runner creates isolated users, calls the local Genie and MCP services, records redacted evidence and compares observed state with the original intents. Clarifications and approvals are scripted. The latest 40-intent local run recorded 12 passes, 6 evaluator failures, 21 inconclusive cases and 1 manual review. See [the evaluation report](docs/FINAL_REVISION_EVALUATION_20261227.md) for scope and metrics.
+The evaluation runner creates isolated users, calls the local Genie and MCP services, records redacted evidence and compares observed state with the original intents. Clarifications and approvals are scripted. A local 40-intent run is documented with its limitations. See [the evaluation report](docs/FINAL_REVISION_EVALUATION_20261227.md) for scope and metrics.
 
 The frontend is deployed on Vercel and the backend on Render. Backend MongoDB readiness and the Vercel CORS origin were checked; hosted MCP interoperability, the end-to-end judge journey and production hardening remain outstanding. See [deployment guidance](docs/DEPLOYMENT.md) and [submission verification](docs/SUBMISSION_VERIFICATION.md).
 
