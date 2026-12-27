@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+import { resolve } from 'node:path';
+
+test('Genie mascot opens chat on desktop and mobile', async ({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/');
+  await expect(page.locator('.site-head .nav-search')).toHaveCount(0);
+  await expect(page.locator('.genie-wordmark')).toHaveText('Twiggy Genie');
+  const launcher=page.getByRole('button',{name:'Open Genie chat'});
+  const icon=launcher.locator('img');
+  await expect(icon).toBeVisible();
+  await icon.evaluate((img:HTMLImageElement)=>img.decode());
+  await expect(icon).toHaveCSS('animation-name','genie-hop');
+  await page.evaluate(()=>document.fonts.ready);
+  const capture=async (name:string)=>{
+    if(process.env.GENIE_VIEWS)await page.screenshot({path:resolve(process.env.GENIE_VIEWS,name+'.png'),animations:'disabled'});
+  };
+  await launcher.focus();
+  await expect(launcher.locator('.genie-greeting')).toHaveCSS('opacity','1');
+  await expect(launcher.locator('.genie-greeting')).toHaveText('Hi, I’m Genie!');
+  await launcher.hover();
+  await launcher.evaluate(button=>button.blur());
+  await capture('desktop');
+  await launcher.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.chat-title .genie-face')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({width:390,height:844});
+  const mobile=page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Genie'});
+  await expect(mobile.locator('img')).toBeInViewport();
+  await expect(mobile.locator('.genie-greeting')).toHaveCSS('opacity','1');
+  const greeting=await mobile.locator('.genie-greeting').boundingBox();
+  const caption=await page.locator('.story').first().boundingBox();
+  expect(greeting!.y+greeting!.height).toBeLessThan(caption!.y);
+  if(process.env.GENIE_VIEWS)await page.screenshot({path:resolve(process.env.GENIE_VIEWS,'mobile-greeting.png')});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(mobile.locator('img')).toHaveCSS('animation-name','none');
+  await capture('mobile');
+  await mobile.click();
+  await expect(page.getByRole('link',{name:'Sign in to chat'})).toBeVisible();
+});

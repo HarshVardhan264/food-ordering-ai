@@ -1,0 +1,47 @@
+import { test, expect } from '@playwright/test';
+
+test('reconnection refreshes cart and order changes missed offline',async({page,context})=>{
+  await page.goto('/signup');
+  await page.getByLabel('Name').fill('Reconnect User');
+  await page.getByLabel('Phone').fill('+919998887744');
+  await page.getByLabel('Email').fill('reconnect@example.test');
+  await page.getByLabel('Password').fill('test-password-1');
+  const signup=page.waitForResponse(r=>r.url().endsWith('/api/auth/signup')&&r.request().method()==='POST');
+  await page.getByRole('button',{name:'Create account'}).click();
+  const {accessToken}=await (await signup).json();
+  const headers={Authorization:`Bearer ${accessToken}`};
+  await page.getByRole('combobox',{name:'Diet'}).selectOption('veg');
+  await page.getByLabel('Default budget (₹)').fill('5000');
+  await page.getByRole('combobox',{name:'Allergy status'}).selectOption('known');
+  await page.getByRole('button',{name:'Save preferences'}).click();
+  await expect(page.getByText('Preferences saved.')).toBeVisible();
+  await page.getByLabel('Address',{exact:true}).fill('Test address');
+  await page.getByLabel('Latitude').fill('12.96801');
+  await page.getByLabel('Longitude').fill('77.5871');
+  await page.getByRole('button',{name:'Save address'}).click();
+  await expect(page.getByText('Delivery address saved.')).toBeVisible();
+  const navigate=async(path:string)=>page.evaluate(p=>{history.pushState(null,'',p);window.dispatchEvent(new PopStateEvent('popstate'));},path);
+  await navigate('/restaurant/R001');
+  await page.getByRole('button',{name:'Add Mysore Masala Dosa to cart',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Add one Mysore Masala Dosa'})).toBeVisible();
+  await navigate('/cart');
+  const initial=await (await page.request.get('/api/cart',{headers})).json();
+  await context.setOffline(true);
+  const changed=await page.request.patch('/api/cart/items/D0001',{headers,data:{quantity:2,cartVersion:initial.cart.version}});
+  expect(changed.status()).toBe(200);
+  await context.setOffline(false);
+  await expect(page.getByText('₹686').first()).toBeVisible({timeout:15000});
+  await navigate('/checkout');
+  await page.getByRole('button',{name:'Create preview'}).click();
+  await page.getByRole('button',{name:'Approve this preview'}).click();
+  await page.getByRole('button',{name:'Place simulated order'}).click();
+  const orderText=await page.getByText(/^Order [a-f0-9]+ · PLACED$/).innerText();
+  const orderId=orderText.match(/^Order ([a-f0-9]+)/)![1];
+  await navigate('/orders');
+  await expect(page.getByText('PLACED',{exact:true})).toBeVisible();
+  await context.setOffline(true);
+  expect((await page.request.post('/api/__test__/advance',{data:{orderId}})).status()).toBe(204);
+  await context.setOffline(false);
+  await expect(page.getByText('ACCEPTED',{exact:true})).toBeVisible({timeout:15000});
+});
+

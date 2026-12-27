@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+
+test-results/
+playwright-report/
+
+eval-results/
+*.tsbuildinfo
+*.pem
+*.key
+*.p12
+*.pfx

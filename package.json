@@ -1,0 +1,19 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @twiggy/web",
+    "dev:server": "npm run dev -w @twiggy/server",
+    "build": "npm run build -w @twiggy/web",
+    "typecheck": "npm run typecheck -w @twiggy/web && npm run typecheck -w @twiggy/server",
+    "lint": "eslint apps/web/src apps/server/src packages/shared/src",
+    "test": "npm run test -w @twiggy/web && npm run test -w @twiggy/server",
+    "eval:live": "npm run eval:live -w @twiggy/server"
+  }
+}

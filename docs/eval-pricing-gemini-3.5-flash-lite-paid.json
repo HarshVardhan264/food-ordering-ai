@@ -1,0 +1,10 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "currency": "USD",
+  "inputPerMillion": 0.30,
+  "outputPerMillion": 2.50,
+  "cachedInputPerMillion": 0.03,
+  "source": "https://ai.google.dev/gemini-api/docs/pricing",
+  "checkedAt": "2026-12-27",
+  "tier": "Gemini Developer API standard paid text; comparison estimate, account tier unverified"
+}

@@ -1,0 +1,8 @@
+# User journeys — working draft
+
+1. Signup/login → choose city and address (consented location or explicitly chosen fallback) → set diet/allergy/budget state or retain unknown → browse or open Genie.
+2. Discovery filters → select a real restaurant and menu item → add server-validated items to one versioned cart → review authoritative total, simulated ETA, address and restrictions → preview → authenticated explicit approval → a distinct additional approval when total is above ₹2,000 → place → track.
+3. Genie loads trusted context through approved services, asks one focused question if essential information or a reference is ambiguous, retrieves actual catalogue results and applies reversible edits. A failed swap is atomic and preserves the previous item. Any material change clears preview/approval; exact snapshot is presented again.
+4. If no match, state which constraints limit choices and offer alternatives without silently weakening hard restrictions. If closed, stale, unavailable, conflicting or expired, preserve confirmed state and offer refresh. Reorder produces a new draft that is checked again. Cancellation requires identification and confirmation and server-side state/owner checks.
+
+Manual and conversational flows share the same cart and backend validations. Allergy metadata describes only the dataset, not cross-contact safety. On mobile expose a persistent accessible cart entry; on desktop show chat and cart together. Readable trace contains safe summaries only. Keyboard focus, screen-reader status updates, loading, empty and recoverable error states are required.
