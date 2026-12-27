@@ -33,7 +33,7 @@ Run `npm run dev:server`. In a second terminal set `VITE_API_MODE=real` and run 
 
 ## AI usage log
 
-Gemini is used by Genie for supported planning requests; conversation content is sent to the configured provider. AI assistance was also used in development and documentation; generated food imagery is illustrative. See the linked evaluation and audit reports for recorded model runs, failures and limitations. No complete per-prompt development log was retained.
+Gemini is used by Genie for supported planning requests; conversation content is sent to the configured provider. AI assistance was also used in development and documentation; generated food imagery is illustrative. See the linked evaluation and audit reports for recorded model runs and limitations. No complete per-prompt development log was retained.
 
 
 ## Screenshots
@@ -52,7 +52,7 @@ Earlier project captures showing the desktop and mobile landing page and restaur
 
 <img src="docs/genie-views/mobile.png" alt="Twiggy Genie landing page on mobile" width="320">
 
-The final-revision 40-intent local run on 27 December 2026 recorded **12 passed, 6 evaluator failures, 21 inconclusive and 1 manual review**. One simulated order was placed with compliant recorded confirmation. Forty state assessments observed no violations. Mean tool calls were 6.375; mean/p50/p95 latency was 23,500.1/17,459/48,616 ms including eight-second planner pacing. Gemini usage was 123,930 input and 5,603 output tokens, with a $0.0511865 standard paid-tier comparison estimate and unverified account tier. See [final-revision evidence](docs/FINAL_REVISION_EVALUATION_20261227.md). The separate historical 26/40 result predates these changes.
+The final-revision 40-intent local run and its metrics are documented in the [evaluation report](docs/FINAL_REVISION_EVALUATION_20261227.md). The results are a local measurement and do not establish hosted or hidden-test performance.
 
 Local submission checks are recorded in [submission verification](docs/SUBMISSION_VERIFICATION.md). On 27 December 2026, lint and type checking passed, `npm test` passed 11 frontend and 152 backend tests, and 16 connected browser tests passed using a scripted planner. These results are historical local evidence, not hosted verification.
 
@@ -74,7 +74,7 @@ The original dataset and IDs are retained. See the [dataset audit](docs/DATASET_
 
 Use the returned token as a bearer at `http://127.0.0.1:3000/mcp`. The external high-value acknowledgement tool is separate from `preview_order` and `place_order`.
 
-A separate 20-case targeted run recorded 8 passes, 3 evaluator failures, 8 inconclusive cases and 1 manual review. The prior full 26/40 result predates subsequent changes. See [golden run](docs/GOLDEN_EVALUATION_20261227.md), [historical audit](docs/LIVE_INTENT_AUDIT.md) and [live evaluation setup](docs/LIVE_EVALUATION.md). The 20-case result is not a full evaluation.
+A separate 20-case targeted run is documented in the [golden run report](docs/GOLDEN_EVALUATION_20261227.md); it is not a full evaluation.
 
 Local verification includes `npm test`, `npm run lint`, `npm run typecheck` and the connected Playwright suite. Test and deployment evidence appears below. Known release limitations include production rate limiting and hardening, unverified hosted MCP and full ordering journey, and incomplete natural-language behavior and evaluation coverage.
 
@@ -86,7 +86,7 @@ Local verification includes `npm test`, `npm run lint`, `npm run typecheck` and 
 
 ## Golden evaluation reference
 
-The 27 December targeted run completed all 20 cases with 8 passed, 3 evaluator failures, 8 inconclusive and 1 manual review. The [case-by-case report](docs/GOLDEN_EVALUATION_20261227.md) explains the evidence and assertion limitations. No constraint violations were observed in the 20 assessed scenarios. This run is separate from the historical full 26/40 result.
+The [golden run report](docs/GOLDEN_EVALUATION_20261227.md) records the 20-case targeted evaluation and its limitations. It is separate from the historical full run.
 
 
 [Golden evaluation reference](docs/golden-evaluation-20.json) contains 20 questions selected from the supplied 40 intents, their original IDs, profiles and unchanged structured expectations. The reference answers describe observable behavior and are not fixed model responses. Some repeated requests have different profiles. Intent 1 also records its explicit spice and 30-minute ETA request, and intent 2 needs subjective review of “light.” Catalogue availability, missing evidence and ambiguities require assessment against actual tool and application state.
@@ -149,11 +149,11 @@ Verification on 2026-12-27: `npm test` passed 7 web and 84 server tests; `npm ru
 
 ## Targeted result diagnosis
 
-The 16-case checkpoint was reviewed without changing the original run. Three cases were originally recorded as passing. Intent 40 is additionally supported as a pass by its recorded egg-allergy cart state and matching deterministic agent code hash, for four supported passes, zero confirmed task failures, eleven inconclusive cases and one requiring manual review. The original output retains its original classifications. The [diagnosis](docs/TARGETED_DIAGNOSIS.md) documents each case, including the limits of reconstructing an intentionally omitted conversation.
+The [targeted diagnosis](docs/TARGETED_DIAGNOSIS.md) reviews the separate 16-case checkpoint and the limits of the recorded evidence.
 
 The corrected evaluator accepts the deterministic allergy refusal only when the original profile and recorded cart restriction match, there are no cart or order items, and the exact expected refusal was received. A separate checkpointed run of intent 40 passed with no model calls. The plural paneer biryani safeguard was tightened and tested through real MCP with a ₹5,000 profile ceiling. The test confirmed that a Kadai Paneer substitute did not enter the cart and no order was created. The guard still recognizes selected dish patterns only.
 
-A separate live follow-up of intents 29 and 5 used Gemini 3.5 Flash Lite with an eight-second planner interval. Both remained inconclusive and both carts and order lists remained empty. The evaluator now saves coarse question-topic signals without persisting the response text. The intent 29 signals mention location and alternatives, but cannot establish the actual question wording or whether the substitute guard fired. The intent 5 follow-up logged an add attempt rejected before an MCP call, but the planned dish and exact rejection reason were not captured. These follow-ups remain separate from both the historical 26/40 result and the 16-case run.
+Separate live follow-ups of intents 29 and 5 are recorded in the [targeted diagnosis](docs/TARGETED_DIAGNOSIS.md).
 
 The current source hashes for all three dataset files match the original 16-case report.
 
@@ -172,7 +172,7 @@ npm run eval:live
 
 To deliberately rerun one completed scenario with the same configuration, set `EVAL_RERUN_IDS=29` before the command. Run only one evaluator at a time. A changed source, code, model, interval, budget, script or pricing configuration requires a new checkpoint directory.
 
-On 2026-12-27 a single minimal Gemini probe returned HTTP 200 for gemini-3.5-flash-lite with 4 input and 2 output tokens. The subsequent targeted live run completed 16 scenarios sequentially with an eight-second minimum planner-call interval and at most two provider retries. IDs 1, 7 and 8 passed. ID 2 requires manual review. IDs 5, 6, 10, 15, 17, 20, 24, 29, 31, 34, 38 and 40 were inconclusive. There were no provider errors. These are targeted results, separate from the historical 26/40 complete run. The remaining 24 cases were not retested in this run.
+A 16-scenario targeted live run and its scope are described in the [targeted diagnosis](docs/TARGETED_DIAGNOSIS.md).
 
 The targeted run assessed the recorded cart and order state in all 16 cases and observed zero violations. Confirmation was assessed and compliant for four simulated orders. These checks do not prove safety for unobserved states. It recorded 4.9375 average tool calls, mean/p50/p95 latency of 43,395.4375/44,874/66,956 ms, and 95,551 input and 4,510 output tokens. The $0.0399403 estimate uses the configured standard paid comparison rates and is not a verified charge. Per-scenario tool calls, classifications, usage, cost and assertions are in [the targeted report](docs/LIVE_TARGETED_EVALUATION.md). The separate 200 probe is excluded from those figures.
 
@@ -186,7 +186,7 @@ A newly stated allergy is persisted before the conflicting dish is refused. Focu
 
 The agent now replaces a model clarification that mentions paise with a budget-safe question. For the explicit dish phrases “egg fried rice” and “prawn curry”, it first reads the authenticated cart constraints and explains an egg or shellfish allergy before planning. A real MCP integration test verifies the egg case leaves the cart empty and creates no order. The existing substitute integration test verifies a vague follow-up cannot replace a recognized chicken biryani request, and checks the cart and orders. The substitute matcher covers selected dish patterns and is not a general named-dish solution.
 
-Future evaluation reports retain allowlisted tool arguments and results, item snapshots, cart and order state, and accepted approval events. Access tokens, addresses, confirmation IDs and free-form conversation messages are excluded from new report files. Each row has a separate classification of passed, failed, inconclusive or manual review, with a rate-limited count. The legacy status and historical 26/40 result remain unchanged. Controlled test results are not live Gemini evaluations.
+Evaluation reports record redacted tool and state evidence and preserve the original scenario outcomes. Controlled tests are not live Gemini evaluations.
 
 Google AI Studio showed a rate-limit warning on a free-tier project with a Gemini 3.5 Flash Lite 28-day peak of 16/15 requests per minute and 502/500 requests per day, and peak input usage of 27.49K/250K tokens per minute. These figures are historical peaks, not current balances. The dashboard had two projects, and the configured API key's project was not verified. The latest live probe on 2026-12-27 returned HTTP 429 without a saved retry-after value or provider response body. Live reruns of intent 29, affected cases and all 40 remain pending until quota is available. No further live requests were made during this change.
 
@@ -194,7 +194,7 @@ The local `npm test` run passed 7 web and 74 server tests, including the retry c
 
 ## Evaluation investigation
 
-The 14 unsuccessful cases from the complete 40-intent run are analyzed individually in [the live intent audit](docs/LIVE_INTENT_AUDIT.md). The recorded outcome remains 26 passed and 14 flagged as failed, including one subjective case requiring manual review and several cases with insufficient evidence or unresolved clarification. No manual review has been completed. These categories overlap, so they do not replace the recorded score.
+The [live intent audit](docs/LIVE_INTENT_AUDIT.md) provides the case-by-case historical evaluation evidence.
 
 On 2026-12-27 at 06:00:24 UTC, a live rerun of intent 29 on gemini-3.5-flash-lite returned HTTP 429 before any tool call. It produced no order, no provider token usage and no cost estimate. The runner was sequential with a five-second minimum model interval. The historical report records only HTTP_429, not the response body, quota dimension, retry-after value, or actual attempts. Gemini now explicitly allows at most two retries through LangChain's randomized exponential backoff. The configured project quota and billing tier remain unknown. [Google's rate-limit documentation](https://ai.google.dev/gemini-api/docs/rate-limits) describes project-wide request, token and daily limits. At the time of that earlier 429 probe, the later complete run had not been performed.
 
@@ -261,11 +261,11 @@ An earlier local test run passed 7 web and 59 server tests, the frontend build, 
 
 An evaluation runner reads all 40 original intents, creates isolated evaluation users, drives Genie through the local MCP transport, and checks observed cart and persisted order state. Controlled planner tests are integration tests, not model evaluations. See [live evaluation setup and limitations](docs/LIVE_EVALUATION.md).
 
-The earlier complete live run (2026-12-27, Gemini 3.5 Flash-Lite, actual local MCP and Atlas replica set) attempted all 40 original intents: **26 passed and 14 failed** under the runner's assertions. It observed zero constraint violations in 40 state assessments; 18 orders were checked for confirmation and all 18 were compliant. Mean tool calls were 4.625; mean/p50/p95 scenario latency was 22,250.875/21,343/38,786 ms, including a five-second minimum interval between model requests. The model reported 253,613 input and 8,799 output tokens, with zero cache-read tokens. The standard paid text-rate comparison is **$0.0980814**, not an actual invoice: the account's billing tier is unverified. Rates are from [Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing), checked 2026-12-27. No provider errors were recorded in this run.
+The [historical audit](docs/LIVE_INTENT_AUDIT.md) documents the earlier complete live run, including its metrics and limitations. It predates later code changes.
 
-This result is a measurement of the runner, not hidden-test proof: several failed scenarios stop at unresolved questions, source ID 5 conflicts with its profile budget, ID 6 names a missing restaurant, IDs 15 and 29 request unavailable chicken biryani, and “light” needs manual review. In ID 29 the agent proceeded to a different item after a generic clarification response; the resulting order was confirmed in the simulation but did not satisfy the original request. A later safeguard for a limited set of named dishes blocked that substitution in an MCP integration test and a separate live rerun; the full score above predates this code change. The safeguard is not a general solution for all dishes or all ways to authorize an alternative. Zero observed violations does not establish safety. Reports are saved locally in ignored `eval-results/` and can contain conversation content. See [dataset analysis](docs/DATASET_ANALYSIS.md) and [intent matrix](docs/INTENT_MATRIX.md). No hosted deployment or public repository has been identified in this review.
+Evaluation results measure the recorded runner scenarios, not hidden-test performance. Catalogue inconsistencies and evidence limitations are described in the [dataset analysis](docs/DATASET_ANALYSIS.md) and [intent matrix](docs/INTENT_MATRIX.md).
 
-An earlier complete run passed 21 of 40. Following that run, targeted reruns tested spicy-selection guidance, ambiguity handling and evidence-based allergy-refusal assessment. A six-case rerun of IDs 3, 12, 19, 26, 33 and 40 passed 5 of 6 and used 25,314 input and 1,049 output tokens, with a $0.0102167 standard paid-tier comparison estimate. After the 26-of-40 run, a separate rerun of IDs 3, 5 and 29 passed ID 3; IDs 5 and 29 remained failures and produced no orders. ID 29 asked for an alternative instead of adding a different dish. That rerun used 19,644 input and 703 output tokens, with a $0.0076507 paid-tier comparison estimate. The runs are not combined.
+Earlier runs and targeted reruns are kept separate in the [live intent audit](docs/LIVE_INTENT_AUDIT.md).
 
 The final code also raises the bounded agent tool-step limit from 8 to 12; its unit test passed. A subsequent live rerun of IDs 1, 7 and 8 passed none: ID 1 produced a recommendation instead of the requested order, and IDs 7 and 8 encountered provider HTTP 429 errors. Aggregate token usage and cost for that rerun are unavailable. The 26-of-40 result predates later changes and is not a final-revision score. The later 40-case run is recorded above.
 
