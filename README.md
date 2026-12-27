@@ -7,7 +7,7 @@ Local submission checks are recorded in [submission verification](docs/SUBMISSIO
 ## Submission access and setup
 
 - GitHub repository: [HarshVardhan264/food-ordering-ai](https://github.com/HarshVardhan264/food-ordering-ai). A hosted website and MCP endpoint have not yet been verified.
-- Runtime: Node.js 22, npm and MongoDB replica set. Copy `.env.example` to `apps/server/.env`, then set `MONGODB_URI`, a `JWT_SECRET` of at least 32 characters, `GEMINI_API_KEY` and `GEMINI_MODEL` privately. Set `SEED_DATASET=true` to import the provided catalogue at startup.
+- Runtime: Node.js 22, npm and MongoDB replica set. Create `apps/server/.env` locally, then set `MONGODB_URI`, a `JWT_SECRET` of at least 32 characters, `GEMINI_API_KEY` and `GEMINI_MODEL` privately. Set `SEED_DATASET=true` to import the provided catalogue at startup.
 - Install with `npm ci`. Run `npm run dev:server` in one terminal. In another, set `VITE_API_MODE=real` and run `npm run dev`. Open Vite's local URL, choose **Create account**, then set dietary preferences and a delivery address. There is no documented shared judge account.
 - The frontend and Genie are implemented locally. Remote hosting, external accessibility and the judge's hosted journey remain unverified. Responses stream as verified SSE stages. Structured planner answers may be delivered as a complete text event.
 - Gemini and AI assistance were used in agent operation and development. Generated food images are illustrative. The project uses a simulated order and delivery lifecycle.
@@ -17,6 +17,8 @@ For a local evaluator token, run:
 ```powershell
 Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3000/api/eval/token' -ContentType 'application/json' -Body (@{diet='veg'; allergens=@('peanut'); city='Bengaluru'; budget=500} | ConvertTo-Json -Compress)
 ```
+
+The original dataset and IDs are retained. See the [dataset audit](docs/DATASET_ANALYSIS.md), [reconciliation](docs/BRIEF_RECONCILIATION.md), [MCP specification](docs/MCP_SPECIFICATION.md) and [API contracts](docs/API_CONTRACTS.md) for the source and design.
 
 Use the returned token as a bearer at `http://127.0.0.1:3000/mcp`. The external high-value acknowledgement tool is separate from `preview_order` and `place_order`.
 
@@ -150,7 +152,7 @@ A connected Playwright test changed cart quantity and advanced an order while th
 
 The earlier 36-test command selected `src/eta/eta.test.ts` and `src/app.test.ts`, with a trailing test-name expression passed through npm. It was a subset of the backend suite, not the previously reported full 59-test suite. The exact earlier 59-test run command and test inventory were not retained in the captured output, so a case-for-case comparison cannot be made. A new full run, `npm run test --workspace @twiggy/server`, passed 66 tests before the new retry-configuration test was added. The new focused retry test passed separately with `npm run test --workspace @twiggy/server -- src/agent/provider-retry.test.ts`.
 
-This workspace contains a React frontend and Express/MongoDB backend. It is not yet a competition-ready deployment. Default mock mode provides a temporary cart; opt-in real mode connects authentication, cart, checkout, order list and Genie to the local backend. The [goal tracker](goal.md) records implemented and missing milestones.
+This workspace contains a React frontend and Express/MongoDB backend. It is not yet a competition-ready deployment. Default mock mode provides a temporary cart; opt-in real mode connects authentication, cart, checkout, order list and Genie to the local backend. [Submission verification](docs/SUBMISSION_VERIFICATION.md) records implemented and missing milestones.
 
 ## Local frontend preview
 
@@ -181,7 +183,7 @@ Web lint, TypeScript, the production build, seven component tests and four Playw
 
 ## Backend development
 
-The backend requires a MongoDB **replica set** for transactions and an environment-provided JWT secret of at least 32 characters. Configure the values in `.env.example` as environment variables; do not commit credentials. Set `SEED_DATASET=true` to upsert the supplied source IDs at startup. `HOST` defaults to loopback; configure `MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS` explicitly for any deployed host. Start with `npm run dev:server`. Set `VITE_API_MODE=real` and `VITE_PROXY_TARGET=http://127.0.0.1:3000` in the Vite environment before starting `npm run dev` to use connected mode. Set `GEMINI_API_KEY` and `GEMINI_MODEL` in the server environment to enable Genie; otherwise conversation requests report unavailable. Messages are sent to the configured model provider. Sessions last one hour and are held in browser memory; reload requires sign-in again. A local Playwright integration run covered signup, profile/address setup, discovery, menu filtering, cart editing, ordinary checkout approval, cancellation, logout/login, a scripted-planner Genie conversation with tool traces and live cart, a pushed simulator status followed by cancellation, and a high-value checkout requiring a second approval. The status trigger is a test-only local endpoint. The scripted planner is a UI integration fixture, not a Gemini evaluation.
+The backend requires a MongoDB **replica set** for transactions and an environment-provided JWT secret of at least 32 characters. Configure the required environment variables privately; do not commit credentials. Set `SEED_DATASET=true` to upsert the supplied source IDs at startup. `HOST` defaults to loopback; configure `MCP_ALLOWED_HOSTS` and `MCP_ALLOWED_ORIGINS` explicitly for any deployed host. Start with `npm run dev:server`. Set `VITE_API_MODE=real` and `VITE_PROXY_TARGET=http://127.0.0.1:3000` in the Vite environment before starting `npm run dev` to use connected mode. Set `GEMINI_API_KEY` and `GEMINI_MODEL` in the server environment to enable Genie; otherwise conversation requests report unavailable. Messages are sent to the configured model provider. Sessions last one hour and are held in browser memory; reload requires sign-in again. A local Playwright integration run covered signup, profile/address setup, discovery, menu filtering, cart editing, ordinary checkout approval, cancellation, logout/login, a scripted-planner Genie conversation with tool traces and live cart, a pushed simulator status followed by cancellation, and a high-value checkout requiring a second approval. The status trigger is a test-only local endpoint. The scripted planner is a UI integration fixture, not a Gemini evaluation.
 
 The required evaluation-token route accepts:
 
