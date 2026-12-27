@@ -1,5 +1,41 @@
 # Twiggy Genie
 
+## Setup and access
+
+- Website: https://food-ordering-ai-sandy.vercel.app · Repository: https://github.com/HarshVardhan264/food-ordering-ai · Backend: https://food-ordering-ai-9bat.onrender.com
+- Prerequisites: Node.js 22, npm and a MongoDB replica set with transaction support. Install with `npm ci`.
+- Create `apps/server/.env` privately using the template below. Never commit credentials. The `.env.example` file is intentionally excluded from GitHub; the template below serves as the public example.
+
+```dotenv
+MONGODB_URI=<private-mongodb-replica-set-uri>
+JWT_SECRET=<random-secret-at-least-32-characters>
+GEMINI_API_KEY=<private-gemini-key>
+GEMINI_MODEL=<model-available-to-your-key>
+SEED_DATASET=true
+MCP_ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+Run `npm run dev:server`. In a second terminal set `VITE_API_MODE=real` and run `npm run dev`. The Vite development proxy targets `http://127.0.0.1:3000` by default. For split hosting, set `VITE_API_ORIGIN` to the backend HTTPS origin at frontend build time and allow the exact frontend origin in the backend's `MCP_ALLOWED_ORIGINS`; see [deployment guidance](docs/DEPLOYMENT.md). Seeding upserts the original catalogue IDs, so use a suitable database.
+
+**Test login:** No shared test account is published. Use **Create account** to register a dedicated test user, then configure delivery address, diet, allergens and budget. The evaluation-token user is for MCP access, not a website login. Avoid real personal data in test accounts.
+
+**Checks:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npx playwright test --config=apps/web/playwright.config.ts`. Integration tests require a local MongoDB test binary and the browser harness; see the detailed notes below.
+
+## Feature status
+
+| Feature | Status and limits |
+| --- | --- |
+| Accounts, catalogue, cart and simulated order lifecycle | Implemented; full hosted user journey remains unverified. |
+| MCP | Eight required tools and confirmation flow implemented and exercised locally; hosted interoperability and hidden tests remain unverified. |
+| Genie | Gemini-assisted planning, tool activity, discovery and cart actions implemented; natural-language reliability has known gaps. SSE can contain validated complete text events rather than token-by-token output. |
+| Safety | Server-side diet, allergy, budget and confirmation guards implemented; production abuse controls and broader hardening remain outstanding. |
+| Hosting | Vercel frontend and Render backend deployed. Render readiness and Vercel origin access were checked; this is not an end-to-end ordering or Gemini test. |
+
+## AI usage log
+
+Gemini is used by Genie for supported planning requests; conversation content is sent to the configured provider. AI assistance was also used in development and documentation; generated food imagery is illustrative. See the linked evaluation and audit reports for recorded model runs, failures and limitations. No complete per-prompt development log was retained.
+
+
 ## Screenshots
 
 Earlier project captures showing the desktop and mobile landing page and restaurant discovery. Food photography is illustrative.
@@ -18,14 +54,14 @@ Earlier project captures showing the desktop and mobile landing page and restaur
 
 The final-revision 40-intent local run on 27 December 2026 recorded **12 passed, 6 evaluator failures, 21 inconclusive and 1 manual review**. One simulated order was placed with compliant recorded confirmation. Forty state assessments observed no violations. Mean tool calls were 6.375; mean/p50/p95 latency was 23,500.1/17,459/48,616 ms including eight-second planner pacing. Gemini usage was 123,930 input and 5,603 output tokens, with a $0.0511865 standard paid-tier comparison estimate and unverified account tier. See [final-revision evidence](docs/FINAL_REVISION_EVALUATION_20261227.md). The separate historical 26/40 result predates these changes.
 
-Local submission checks are recorded in [submission verification](docs/SUBMISSION_VERIFICATION.md). On 27 December 2026, lint and type checking passed, `npm test` passed 11 frontend and 152 backend tests, and 16 connected browser tests passed using a scripted planner. Hosted verification is pending confirmed URLs.
+Local submission checks are recorded in [submission verification](docs/SUBMISSION_VERIFICATION.md). On 27 December 2026, lint and type checking passed, `npm test` passed 11 frontend and 152 backend tests, and 16 connected browser tests passed using a scripted planner. These results are historical local evidence, not hosted verification.
 
 ## Submission access and setup
 
-- GitHub repository: [HarshVardhan264/food-ordering-ai](https://github.com/HarshVardhan264/food-ordering-ai). A hosted website and MCP endpoint have not yet been verified.
+- Website and repository links are listed above. Hosted MCP interoperability and the complete hosted user journey remain unverified.
 - Runtime: Node.js 22, npm and MongoDB replica set. Create `apps/server/.env` locally, then set `MONGODB_URI`, a `JWT_SECRET` of at least 32 characters, `GEMINI_API_KEY` and `GEMINI_MODEL` privately. Set `SEED_DATASET=true` to import the provided catalogue at startup.
 - Install with `npm ci`. Run `npm run dev:server` in one terminal. In another, set `VITE_API_MODE=real` and run `npm run dev`. Open Vite's local URL, choose **Create account**, then set dietary preferences and a delivery address. There is no documented shared judge account.
-- The frontend and Genie are implemented locally. Remote hosting, external accessibility and the judge's hosted journey remain unverified. Responses stream as verified SSE stages. Structured planner answers may be delivered as a complete text event.
+- The frontend and Genie are implemented locally. Hosted MCP interoperability and the judge's hosted journey remain unverified. Responses stream as verified SSE stages. Structured planner answers may be delivered as a complete text event.
 - Gemini and AI assistance were used in agent operation and development. Generated food images are illustrative. The project uses a simulated order and delivery lifecycle.
 
 For a local evaluator token, run:
@@ -40,7 +76,7 @@ Use the returned token as a bearer at `http://127.0.0.1:3000/mcp`. The external 
 
 A separate 20-case targeted run recorded 8 passes, 3 evaluator failures, 8 inconclusive cases and 1 manual review. The prior full 26/40 result predates subsequent changes. See [golden run](docs/GOLDEN_EVALUATION_20261227.md), [historical audit](docs/LIVE_INTENT_AUDIT.md) and [live evaluation setup](docs/LIVE_EVALUATION.md). The 20-case result is not a full evaluation.
 
-Local verification includes `npm test`, `npm run lint`, `npm run typecheck` and the connected Playwright suite. Test and deployment evidence appears below. Known release limitations include production rate limiting and hardening, unverified hosted MCP and site, and incomplete natural-language behavior and evaluation coverage.
+Local verification includes `npm test`, `npm run lint`, `npm run typecheck` and the connected Playwright suite. Test and deployment evidence appears below. Known release limitations include production rate limiting and hardening, unverified hosted MCP and full ordering journey, and incomplete natural-language behavior and evaluation coverage.
 
 ## Walkthrough notes
 
@@ -168,7 +204,7 @@ A connected Playwright test changed cart quantity and advanced an order while th
 
 The earlier 36-test command selected `src/eta/eta.test.ts` and `src/app.test.ts`, with a trailing test-name expression passed through npm. It was a subset of the backend suite, not the previously reported full 59-test suite. The exact earlier 59-test run command and test inventory were not retained in the captured output, so a case-for-case comparison cannot be made. A new full run, `npm run test --workspace @twiggy/server`, passed 66 tests before the new retry-configuration test was added. The new focused retry test passed separately with `npm run test --workspace @twiggy/server -- src/agent/provider-retry.test.ts`.
 
-This workspace contains a React frontend and Express/MongoDB backend. It is not yet a competition-ready deployment. Default mock mode provides a temporary cart; opt-in real mode connects authentication, cart, checkout, order list and Genie to the local backend. [Submission verification](docs/SUBMISSION_VERIFICATION.md) records implemented and missing milestones.
+This workspace contains a React frontend and Express/MongoDB backend. Default mock mode provides a temporary cart; real mode connects authentication, cart, checkout, order list and Genie to the backend. Full production and competition readiness remain unverified.
 
 ## Local frontend preview
 
