@@ -1,4 +1,5 @@
 import { addressResponseSchema, authResponseSchema, cartResponseSchema, checkoutPreviewSchema, conversationConfirmSchema, conversationIdSchema, menuItemSchema, menuResultSchema, orderResponseSchema, ordersResponseSchema, profileResponseSchema, searchResultSchema, type MenuItem, type Profile } from '@twiggy/shared';
+import { apiOrigin } from './config';
 
 // Tokens are passed by the caller,
 // never written to URLs or storage by this module.
@@ -6,7 +7,7 @@ export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly updated?:MenuItem) { super(message); this.name = 'ApiError'; }
 }
 async function request(path:string, token:string|null, init:RequestInit = {}):Promise<unknown> {
-  const response = await fetch(path, { ...init, headers: { 'Content-Type':'application/json', ...(token?{Authorization:`Bearer ${token}`}:{ }), ...init.headers } });
+  const response = await fetch(apiOrigin + path, { ...init, headers: { 'Content-Type':'application/json', ...(token?{Authorization:`Bearer ${token}`}:{ }), ...init.headers } });
   const payload:unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const details = payload && typeof payload === 'object' && 'error' in payload ? (payload as {error?:{code?:string;message?:string;updated?:unknown}}).error : undefined;
@@ -49,7 +50,7 @@ export const api = {
 };
 
 export async function streamConversation(token:string,id:string,text:string,onEvent:(event:string,data:unknown)=>void,city?:string):Promise<void> {
-  const response=await fetch(`/api/conversations/${encodeURIComponent(id)}/messages`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({text,...(city?{city}:{})})});
+  const response=await fetch(`${apiOrigin}/api/conversations/${encodeURIComponent(id)}/messages`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({text,...(city?{city}:{})})});
   if(!response.ok || !response.body)throw new ApiError(response.status,'GENIE_UNAVAILABLE','Genie is unavailable. Check the server configuration and try again.');
   const reader=response.body.getReader(),decoder=new TextDecoder();
   let buffer='';

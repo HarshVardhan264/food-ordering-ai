@@ -9,7 +9,7 @@ import { useCraving } from '@/stores/craving';
 import { catalogue } from '@/services/catalogue';
 import { useUI } from '@/stores/ui';
 import { useAuth } from '@/stores/auth';
-import { realMode } from '@/services/config';
+import { apiOrigin, realMode } from '@/services/config';
 import { CartPage, CheckoutPage, DiscoveryPage, GeniePage, MenuPage, OrdersPage, TrackingPreviewPage, AccountPage, AuthPage, OnboardingPage, NotFoundPage } from '@/pages';
 
 const cities = ['Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai', 'Pune'];
@@ -50,7 +50,7 @@ export function App() {
   const {token,user,session}=useAuth();const queryClient=useQueryClient();
   useEffect(()=>{
     if(!realMode||!token)return;
-    const socket=io({auth:{token}});
+    const socket=io(apiOrigin || undefined,{auth:{token}});
     const refreshCart=()=>{void queryClient.invalidateQueries({queryKey:['cart']});};
     const refreshOrders=()=>{void queryClient.invalidateQueries({queryKey:['orders']});};
     socket.on('cart:updated',refreshCart);socket.on('order:placed',refreshOrders);socket.on('order:status_updated',refreshOrders);socket.on('order:cancelled',refreshOrders);

@@ -1,4 +1,5 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import cors from 'cors';
 import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
@@ -43,7 +44,9 @@ function budgetPaiseFloor(rupees:number):number {
 
 export function createApp(options:{jwtSecret:string;allowedOrigins?:string[];allowedHosts?:string[];agent?:{planner:Planner;mcpUrl:()=>URL;onToolCall?:(name:string)=>void;onToolResult?:(name:string,data:unknown,isError:boolean,args:Record<string,unknown>)=>void}}) {
   if (options.jwtSecret.length<32) throw new Error('JWT_SECRET must contain at least 32 characters');
-  const app=express(); app.disable('x-powered-by'); app.use((_req,res,next)=>{ res.locals.requestId=randomUUID(); next(); }); app.use(express.json({limit:'64kb'}));
+  const app=express(); app.disable('x-powered-by'); app.use((_req,res,next)=>{ res.locals.requestId=randomUUID(); next(); });
+  app.use('/api',cors({origin:(origin,done)=>done(null,!!origin && (options.allowedOrigins??[]).includes(origin)),methods:['GET','POST','PATCH','DELETE','OPTIONS'],allowedHeaders:['Content-Type','Authorization']}));
+  app.use(express.json({limit:'64kb'}));
   const requireAuth=async(req:AuthenticatedRequest,res:Response,next:NextFunction)=>{
     const authorization=req.get('Authorization')??'';
     try {

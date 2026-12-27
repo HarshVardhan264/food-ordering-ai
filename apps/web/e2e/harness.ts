@@ -23,7 +23,7 @@ const planner:Planner=async({request,observations})=>{
   return step('preview_order',{});
 };
 const secret='browser-test-secret-at-least-32-characters';
-const app=createApp({jwtSecret:secret,agent:{planner,mcpUrl:()=>new URL('http://127.0.0.1:3199/mcp')}});
+const app=createApp({jwtSecret:secret,allowedOrigins:['http://127.0.0.1:5199'],agent:{planner,mcpUrl:()=>new URL('http://127.0.0.1:3199/mcp')}});
 // Test-only local control: make one order due and run the real simulator.
 app.post('/api/__test__/advance',async(req,res)=>{await OrderModel.updateOne({_id:req.body.orderId},{$set:{nextTransitionAt:new Date(Date.now()-100)}});await advanceDueOrders();res.sendStatus(204);});
 // Local fixture only: simulate a catalogue change after a card was presented.
