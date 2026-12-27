@@ -57,4 +57,14 @@ Genie sends tool activity and verified response stages over server-sent events. 
 
 The evaluation runner creates isolated users, calls the local Genie and MCP services, records redacted evidence and compares observed state with the original intents. Clarifications and approvals are scripted. The latest 40-intent local run recorded 12 passes, 6 evaluator failures, 21 inconclusive cases and 1 manual review. See [the evaluation report](docs/FINAL_REVISION_EVALUATION_20261227.md) for scope and metrics.
 
-A public GitHub repository has been created, while the prepared project upload is pending GitHub write access. Hosted website and MCP verification, production hardening and the deployed judge journey remain outstanding. See [deployment guidance](docs/DEPLOYMENT.md) and [submission verification](docs/SUBMISSION_VERIFICATION.md).
+The frontend is deployed on Vercel and the backend on Render. Backend MongoDB readiness and the Vercel CORS origin were checked; hosted MCP interoperability, the end-to-end judge journey and production hardening remain outstanding. See [deployment guidance](docs/DEPLOYMENT.md) and [submission verification](docs/SUBMISSION_VERIFICATION.md).
+
+## Trade-offs
+
+- **One restaurant per cart:** simplifies availability, pricing and order lifecycle; mixed-restaurant orders require an explicit cart change.
+- **Transactional preview binding:** MongoDB replica-set transactions and version checks prevent stale or duplicate orders, at the cost of additional infrastructure and coordination.
+- **Conservative allergy handling:** unsupported labels are retained and can block ordering when safety cannot be established, reducing choice in uncertain cases.
+- **External acknowledgement:** preserves the eight-tool evaluator contract while requiring extra high-value acknowledgement; it cannot prove a human approved the action.
+- **Single-process real-time and simulator:** simple to deploy and persisted schedules recover on restart; multi-instance event delivery needs additional coordination.
+- **Provider and free hosting:** Gemini quota and cold starts can delay or interrupt requests; the frontend readiness check does not verify Gemini or a complete order.
+
