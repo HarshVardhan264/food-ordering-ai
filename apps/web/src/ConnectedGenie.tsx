@@ -121,6 +121,17 @@ export function GeniePage({host=false}:{host?:boolean}) {
     if(visible && followLatest.current && log.current)log.current.scrollTop=log.current.scrollHeight;
   },[visible,section,messages,preview,stage,error,busy]);
   useEffect(()=>{
+    if(!visible)return;
+    let frame=0;
+    const resize=()=>{
+      if(!followLatest.current)return;
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;});
+    };
+    window.addEventListener('resize',resize);
+    return ()=>{window.removeEventListener('resize',resize);cancelAnimationFrame(frame);};
+  },[visible]);
+  useEffect(()=>{
     if(busy||!preview||!cart.data)return;
     const lines=preview.receipt.items;
     if(lines.length!==cart.data.items.length||cart.data.items.some(line=>
@@ -217,3 +228,4 @@ export function GeniePage({host=false}:{host?:boolean}) {
   return <dialog ref={dialog} className={'genie-window '+dock} aria-label="Twiggy Genie" onCancel={()=>setDock(null)}
     onClick={e=>{if(e.target===dialog.current)setDock(null);}}>{workspace}</dialog>;
 }
+

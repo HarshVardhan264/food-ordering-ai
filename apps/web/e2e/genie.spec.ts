@@ -37,6 +37,12 @@ test('Genie keeps one conversation and cart across sizes and invalidates a chang
   await button('Open Genie full page').click();
   await page.setViewportSize({width:390,height:844});
   await expect(receipt).toBeInViewport();
+  // A reader who has scrolled back should not be forced to the latest message on resize.
+  const conversation=page.getByRole('log',{name:'Conversation'});
+  await conversation.evaluate(el=>{el.scrollTop=0;el.dispatchEvent(new Event('scroll'));});
+  await expect.poll(()=>conversation.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(48);
+  await page.setViewportSize({width:390,height:800});
+  await expect.poll(()=>conversation.evaluate(el=>el.scrollTop)).toBeLessThan(48);
   await tab('Cart 1').click();
   await cart.getByRole('button',{name:'Add one Mysore Masala Dosa',exact:true}).click();
   await expect(cart).toContainText('₹686');
@@ -61,3 +67,4 @@ test('Genie keeps one conversation and cart across sizes and invalidates a chang
   await expect(page.getByRole('link',{name:'Sign in to chat'})).toBeVisible();
   await expect(page.getByText('get_menu · started')).toHaveCount(0);
 });
+
